@@ -1,0 +1,85 @@
+# Simplified Docker Compose configuration for LLM API
+# Configuration is primarily controlled via .env file
+
+services:
+  # CPU variant
+  llm-api-cpu:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        TARGET: ${TARGET:-cpu}
+    image: llm-api:cpu
+    container_name: llm-api-cpu
+    restart: unless-stopped
+    ports:
+      - "${API_PORT_CPU:-8000}:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      - ${MILESTONE2_PATH:-../../milestone2_finetuning}/Qwen3-0.6B-Base:/home/app/base:ro
+      - ${MILESTONE2_PATH:-../../milestone2_finetuning}/adapters:/home/app/adapters:ro
+    command: [
+      "--host", "0.0.0.0",
+      "--port", "8000",
+      "--workers", "${CPU_WORKERS:-2}",
+      "--device", "cpu",
+      "--model-path", "/home/app/base",
+      "--lora-path", "/home/app/adapters",
+      "--max-cache", "${CPU_MAX_CACHE:-50}",
+      "--default-max-length", "${CPU_DEFAULT_MAX_LENGTH:-100}",
+      "--timeout", "${CPU_TIMEOUT:-30}",
+      "--log-level", "${LOG_LEVEL:-INFO}"
+    ]
+    deploy:
+      resources:
+        limits:
+          memory: ${CPU_MEMORY_LIMIT:-8G}
+          cpus: ${CPU_CPU_LIMIT:-4.0}
+    profiles:
+      - cpu
+
+  # GPU variant
+  llm-api-gpu:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        TARGET: ${TARGET:-gpu}
+    image: llm-api:gpu
+    container_name: llm-api-gpu
+    restart: unless-stopped
+    ports:
+      - "${API_PORT_GPU:-8001}:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      - ${MILESTONE2_PATH:-../../milestone2_finetuning}/Qwen3-0.6B-Base:/home/app/base:ro
+      - ${MILESTONE2_PATH:-../../milestone2_finetuning}/adapters:/home/app/adapters:ro
+    command: [
+      "--host", "0.0.0.0",
+      "--port", "8000",
+      "--workers", "${GPU_WORKERS:-2}",
+      "--device", "cuda",
+      "--model-path", "/home/app/base",
+      "--lora-path", "/home/app/adapters",
+      "--max-cache", "${GPU_MAX_CACHE:-100}",
+      "--default-max-length", "${GPU_DEFAULT_MAX_LENGTH:-150}",
+      "--timeout", "${GPU_TIMEOUT:-60}",
+      "--log-level", "${LOG_LEVEL:-INFO}"
+    ]
+    deploy:
+      resources:
+        limits:
+          memory: ${GPU_MEMORY_LIMIT:-16G}
+          cpus: ${GPU_CPU_LIMIT:-8.0}
+    runtime: nvidia
+    profiles:
+      - gpu
+
+networks:
+  default:
+    name: llm-api-network

@@ -1,0 +1,20 @@
+# CPU-optimized requirements for LLM API
+
+# FastAPI and server dependencies
+fastapi==0.116.1
+uvicorn[standard]==0.35.0
+
+# ML and model dependencies (CPU-only)
+transformers>=4.54.1
+peft>=0.16.0
+accelerate>=1.9.0
+safetensors>=0.5.3
+
+# Validation and serialization
+pydantic>=2.11.7
+
+# System utilities
+tqdm>=4.67.1
+httpx>=0.28.1
+
+# Installation: pip install -r requirements-cpu.txt

@@ -1,0 +1,12 @@
+{
+  "model_name": "Qwen/Qwen3-0.6B-Base",
+  "training_date": "2025-08-16T00:28:05.179267",
+  "dataset_size": 100,
+  "epochs": 1,
+  "learning_rate": 2e-05,
+  "lora_rank": 32,
+  "lora_alpha": 64,
+  "quantization": "none",
+  "device": "cpu",
+  "final_loss": 1.5357352311794574
+}

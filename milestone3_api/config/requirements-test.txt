@@ -1,0 +1,10 @@
+# Testing requirements for LLM API
+
+# Core testing framework
+pytest>=8.4.1
+pytest-asyncio>=1.1.0
+
+# HTTP client for testing
+httpx>=0.28.1
+
+# Installation: pip install -r requirements-cpu.txt -r requirements-test.txt
